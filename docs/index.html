@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>git-sidecheck · Review</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f6f6f0;
+  --ink: #153730;
+  --green: #176452;
+  --lime: #cafa87;
+  --line: #d9ded5;
+  --gray: #65736d;
+  --mono: Consolas, Menlo, monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  background: var(--paper);
+}
+header {
+  background: #103e34;
+  color: #fff;
+}
+main,
+nav {
+  width: min(1170px, 93%);
+  margin: auto;
+}
+nav,
+.brand,
+.heading,
+.repo,
+.metrics,
+.bar,
+#legend,
+.foot,
+.entry,
+.entry button,
+.node,
+button,
+.sub,
+#hashes,
+#holdout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 73px;
+  gap: 14px;
+}
+button {
+  justify-content: center;
+  color: inherit;
+  font:
+    600 14px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 9px 12px;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #5bc29e;
+  outline-offset: 2px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+nav button:hover {
+  background: #ffffff10;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.brand {
+  font: bold 23px var(--mono);
+  letter-spacing: -1.3px;
+  gap: 13px;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  color: var(--lime);
+  stroke-width: 2.5;
+}
+.spacer {
+  flex: 1;
+}
+#download {
+  background: var(--lime);
+  color: #133f32;
+  padding: 10px 16px;
+}
+#download:hover {
+  background: #e0ffac;
+}
+.heading,
+.bar {
+  justify-content: space-between;
+}
+.heading {
+  margin: 32px 0 25px;
+  align-items: flex-end;
+}
+.repo {
+  color: var(--gray);
+  font: 15px var(--mono);
+}
+.repo b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#mode,
+#state {
+  font:
+    600 12px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  background: #e6ece0;
+  color: #396549;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(30px, 2.8vw, 40px);
+  font-weight: 650;
+  letter-spacing: -1.6px;
+  line-height: 1.3;
+  margin-top: 7px;
+}
+.metrics {
+  gap: 0;
+}
+.metrics > div {
+  display: grid;
+  gap: 5px;
+  border-left: 1px solid #cdd4ca;
+  padding: 0 34px;
+}
+.metrics > div:last-child {
+  padding-right: 10px;
+}
+.metrics b {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 630;
+  letter-spacing: -1px;
+}
+.metrics span {
+  color: var(--gray);
+  font-size: 13px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.82fr 1fr;
+  gap: 19px;
+}
+section,
+.queue {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: white;
+  min-width: 0;
+  overflow: hidden;
+}
+.bar {
+  height: 60px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.25px;
+  font-weight: 650;
+}
+#legend {
+  font-size: 12px;
+  color: var(--gray);
+  gap: 6px;
+}
+#legend i {
+  width: 9px;
+  height: 9px;
+  background: #217a60;
+  border-radius: 3px;
+}
+#legend i + i,
+#legend span + i {
+  background: #f4b542;
+  margin-left: 10px;
+}
+.graph {
+  display: flex;
+  flex-direction: column;
+}
+#plot {
+  display: grid;
+  flex: 1;
+  min-height: 350px;
+  max-height: 610px;
+  overflow: auto;
+  scrollbar-width: thin;
+  background:
+    radial-gradient(#d8e0d7 0.95px, transparent 1px) 0 0/16px 16px,
+    #fafcf8;
+}
+#network {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  padding: 26px 30px;
+  min-width: 0;
+}
+#wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
+  pointer-events: none;
+}
+#anchors,
+#targets {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 17px;
+  width: 39%;
+  z-index: 1;
+}
+#targets {
+  width: 43%;
+}
+.node {
+  position: relative;
+  min-width: 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 3px #13362e08;
+  padding: 13px 16px;
+  gap: 10px;
+  min-height: 66px;
+  text-align: left;
+}
+.node div {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.node strong,
+.node small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.node strong {
+  font: 600 15px var(--mono);
+}
+.node small {
+  font: 12px var(--mono);
+}
+#anchors .node {
+  color: white;
+  background: #1d6150;
+  border: 1px solid #195945;
+}
+#anchors small {
+  color: #c6e1d7;
+}
+#anchors .node:before,
+#targets .node:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #8bb29f;
+  position: absolute;
+  top: calc(50% - 6px);
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+#anchors .node:before {
+  right: -7px;
+}
+#targets .node:before {
+  left: -7px;
+}
+#anchors .active.node:before,
+#targets .node.active:before {
+  background: #e29112;
+}
+#targets .node {
+  background: white;
+  border: 1px solid #cad5ca;
+  width: 100%;
+}
+#targets .node.active {
+  background: #fff9e8;
+  border-color: #e6a12b;
+  box-shadow: 0 0 0 3px #ffc76f33;
+}
+#targets .node:hover {
+  border-color: #d49b43;
+}
+#targets .node.checked {
+  background: #edf6ef;
+  border-color: #82c2a4;
+}
+#targets .node small {
+  color: #728178;
+}
+.rate {
+  font: bold 14px var(--mono);
+  color: #89590c;
+}
+.foot {
+  padding: 13px 23px;
+  font-size: 12px;
+  color: var(--gray);
+  border-top: 1px solid var(--line);
+}
+#empty {
+  align-self: center;
+  max-width: 400px;
+  padding: 32px;
+  justify-self: center;
+  font-size: 16px;
+}
+#state.untouched {
+  background: #fff1d3;
+  color: #905e0f;
+}
+#detail {
+  padding: 21px 24px 23px;
+}
+.pathname {
+  font: bold 17px var(--mono);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#metric {
+  margin: 16px 0 8px;
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  font-weight: 640;
+  line-height: 1.1;
+}
+#metric small {
+  font: 14px var(--mono);
+  letter-spacing: 0;
+  color: var(--gray);
+  margin-left: 12px;
+}
+#scale {
+  display: flex;
+  gap: 4px;
+  height: 13px;
+  margin: 12px 0;
+  background: #fff;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#scale i {
+  flex: 1;
+  background: #e2e9de;
+}
+#scale i.on {
+  background: #228061;
+}
+p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4f645c;
+  overflow-wrap: anywhere;
+}
+code {
+  font-family: var(--mono);
+  color: var(--ink);
+  background: #eff2ec;
+  padding: 1px 3px;
+}
+#lift {
+  font-size: 13px;
+  color: var(--green);
+  margin-top: 8px;
+  font-weight: 600;
+}
+.sub {
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 17px;
+}
+#hashes {
+  gap: 6px;
+  margin: 9px 0 19px;
+  flex-wrap: wrap;
+}
+#hashes span {
+  font: 12px var(--mono);
+  color: #52655c;
+  background: #f1f3ef;
+  border-radius: 4px;
+  padding: 4px 7px;
+}
+#check {
+  color: white;
+  background: var(--green);
+  width: 100%;
+  min-height: 40px;
+}
+#check:hover {
+  background: #104b3e;
+}
+#holdout {
+  margin-top: 17px;
+  padding: 15px 24px;
+  background: #edf2e7;
+  flex-wrap: wrap;
+}
+#holdout span {
+  color: #53685d;
+  font-size: 13px;
+}
+.queue {
+  margin: 18px 0;
+}
+.queue .bar {
+  height: 53px;
+}
+#reset {
+  font-size: 12px;
+  color: var(--green);
+}
+.entry {
+  padding: 0 24px;
+  gap: 14px;
+  min-height: 51px;
+}
+.entry + .entry {
+  border-top: 1px solid #eaede8;
+}
+.entry input {
+  accent-color: var(--green);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.entry button {
+  font: 14px var(--mono);
+  text-align: left;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.entry button:hover,
+.entry .selected {
+  color: #087052;
+  font-weight: 650;
+}
+.entry button span:last-child {
+  color: var(--gray);
+  font-weight: 400;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.entry input:checked + button span:first-child {
+  text-decoration: line-through;
+  color: #779487;
+}
+footer,
+#alert {
+  font-size: 13px;
+  color: var(--gray);
+  padding-bottom: 22px;
+}
+#alert {
+  color: #89600d;
+}
+dialog {
+  width: min(92%, 570px);
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #07231a90;
+}
+dialog form {
+  float: right;
+}
+dialog p {
+  margin-top: 17px;
+}
+pre {
+  padding: 16px;
+  background: #eef3ed;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  .layout {
+    grid-template-columns: 1.55fr 1fr;
+  }
+  #network {
+    padding: 20px;
+  }
+  .node {
+    padding: 10px 12px;
+  }
+  .node strong {
+    font-size: 13px;
+  }
+  .metrics > div {
+    padding: 0 22px;
+  }
+  .rate {
+    font-size: 12px;
+  }
+}
+@media (max-width: 865px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .metrics > div {
+    padding: 0 14px;
+  }
+  .heading {
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .bar {
+    padding: 0 17px;
+  }
+  .entry {
+    padding: 0 14px;
+  }
+  #detail {
+    padding: 20px;
+  }
+  nav {
+    gap: 5px;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    height: 62px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .logo {
+    width: 25px;
+  }
+  #how {
+    display: none;
+  }
+  #download {
+    padding: 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .metrics {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .metrics > div {
+    border: 0;
+    padding: 0;
+  }
+  .metrics b {
+    font-size: 25px;
+  }
+  .heading {
+    margin: 20px 0;
+  }
+  #network {
+    padding: 10px 12px;
+  }
+  #plot {
+    min-height: 320px;
+  }
+  #anchors,
+  #targets {
+    gap: 12px;
+    width: 42%;
+  }
+  #targets {
+    width: 46%;
+  }
+  .node {
+    gap: 3px;
+    padding: 8px 9px;
+  }
+  .node strong {
+    font-size: 12px;
+  }
+  .node small {
+    font-size: 10px;
+  }
+  .rate {
+    font-size: 10px;
+  }
+  #targets .node {
+    display: block;
+  }
+  #legend {
+    font-size: 10px;
+    gap: 4px;
+  }
+  #legend span + i {
+    margin-left: 4px;
+  }
+  .bar {
+    height: 51px;
+    padding: 0 12px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .foot {
+    padding: 11px 12px;
+  }
+  .entry button {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .entry button span:last-child {
+    font-size: 11px;
+  }
+  .repo {
+    font-size: 13px;
+  }
+  .queue .bar {
+    height: 45px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" class="logo">
+            <path d="M7 9v14m0-4c0-7 15-2 15-10M16 23l4 4 8-10" />
+            <circle cx="7" cy="6" r="3" />
+            <circle cx="7" cy="26" r="3" />
+            <circle cx="22" cy="6" r="3" />
+          </svg>
+          git-sidecheck
+        </div>
+        <div class="spacer"></div>
+        <button id="how" data-zh="使用说明">How it works</button>
+        <button id="lang">中文</button>
+        <button id="download">
+          <svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4" /></svg>
+          <span data-zh="导出清单">Checklist</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <div class="repo">
+            <svg viewBox="0 0 20 20"><path d="M2 5h6l2 2h8v10H2z" /></svg>
+            <b id="name"></b>
+            <span id="mode"></span>
+          </div>
+          <h1 data-zh="提交前检查">Pre-commit review</h1>
+        </div>
+        <div class="metrics">
+          <div>
+            <b id="history"></b>
+            <span data-zh="参与分析的提交">Commits used</span>
+          </div>
+          <div>
+            <b id="changed"></b>
+            <span data-zh="改动文件">Changed</span>
+          </div>
+          <div>
+            <b id="pending"></b>
+            <span data-zh="待检查">To check</span>
+          </div>
+        </div>
+      </div>
+      <div id="alert"></div>
+      <div class="layout">
+        <section class="graph">
+          <div class="bar">
+            <h2 data-zh="关联文件">File relationships</h2>
+            <div id="legend">
+              <i></i>
+              <span data-zh="已修改">Changed</span>
+              <i></i>
+              <span data-zh="建议检查">Suggested</span>
+            </div>
+          </div>
+          <div id="plot">
+            <div id="network">
+              <svg id="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+              <div id="anchors"></div>
+              <div id="targets"></div>
+            </div>
+            <div id="empty" hidden></div>
+          </div>
+          <div class="foot" id="threshold"></div>
+        </section>
+        <section class="evidence">
+          <div class="bar">
+            <h2 data-zh="依据">Evidence</h2>
+            <span id="state"></span>
+          </div>
+          <div id="detail">
+            <div class="pathname" id="path"></div>
+            <div id="metric"></div>
+            <div id="scale"></div>
+            <p id="reason"></p>
+            <div id="lift"></div>
+            <div class="sub" data-zh="近期共同提交">Recent joint commits</div>
+            <div id="hashes"></div>
+            <button id="check"></button>
+          </div>
+        </section>
+      </div>
+      <section id="holdout" hidden></section>
+      <div class="queue">
+        <div class="bar">
+          <h2 data-zh="检查清单">Review queue</h2>
+          <button id="reset" data-zh="重置勾选">Reset checks</button>
+        </div>
+        <div id="list"></div>
+      </div>
+      <footer id="note"></footer>
+    </main>
+    <dialog id="guide">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="读懂这份报告">Reading this report</h2>
+      <p
+        data-zh="左侧是本次改动的文件。点击右侧的关联文件，查看它与源文件共同出现的次数、相对频率和近期提交。每个建议只展示最强的关联。"
+      >
+        Changed files appear on the left. Pick a related path to see joint commit counts, relative
+        frequency and recent evidence. Each suggestion uses its strongest link.
+      </p>
+      <p
+        data-zh="例如，源文件改了 10 次，其中 8 次也修改了测试，共现率为 80%。若所有提交中有 20% 修改测试，则提升度为 4 倍。这只是历史相关性。"
+      >
+        If 8 out of 10 changes to a file touched its test, the conditional frequency is 80%. If the
+        test occurs in 20% of all eligible commits, the lift is 4×. This is historical association
+        only.
+      </p>
+      <p
+        data-zh="勾选状态仅保留在当前页面。导出 Markdown 可以保留检查进度。示例使用虚构历史，在自己的仓库中运行下列命令可生成真实报告。"
+      >
+        Checks live in this tab. Export Markdown to preserve progress. The demo uses synthetic
+        history. After local installation, run these commands in a Git repository.
+      </p>
+      <pre>
+git sidecheck --staged --html sidecheck.html
+git sidecheck --base main --backtest 30</pre
+      >
+    </dialog>
+    <script type="module">
+      const report = {"version":1,"name":"checkout-kit","mode":"demo","reference":"","shallow":false,"scanned":96,"used":96,"settings":{"support":3,"confidence":60,"maxFiles":20,"top":5},"changed":[{"file":"src/api/orders.ts","touched":12},{"file":"src/billing/checkout.ts","touched":12}],"matches":4,"suggestions":[{"file":"tests/checkout.test.ts","source":"src/billing/checkout.ts","support":11,"touched":12,"occurrences":14,"confidence":0.9166666666666666,"lift":6.285714285714285,"score":0.6522435897435896,"samples":["00d24aec6e34","2bd6dfd22800","4fa35b476dbd","05f4c17d07ca","67b42e826659"],"unstaged":true},{"file":"api/order.schema.json","source":"src/api/orders.ts","support":10,"touched":12,"occurrences":18,"confidence":0.8333333333333334,"lift":4.444444444444445,"score":0.5381944444444445,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","7b380d0b1ce0"],"unstaged":false},{"file":"sdk/orders.ts","source":"src/api/orders.ts","support":9,"touched":12,"occurrences":9,"confidence":0.75,"lift":8,"score":0.5369318181818182,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","4b6cdedc589b"],"unstaged":false},{"file":"docs/checkout.md","source":"src/billing/checkout.ts","support":9,"touched":12,"occurrences":13,"confidence":0.75,"lift":5.538461538461539,"score":0.5028409090909091,"samples":["2bd6dfd22800","1b10f37775e0","4fa35b476dbd","67b42e826659","73ff67c104f4"],"unstaged":false}]};
+const $ = (id) => document.getElementById(id);
+const checked = new Set();
+const items = report.suggestions;
+const sources = new Map();
+let selected = 0,
+  zh = false;
+const tr = (en, cn) => (zh ? cn : en);
+const pct = (value) => Math.round(100 * value) + '%';
+const clean = (path) =>
+  path.replace(
+    /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu,
+    (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+  );
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function graphNode(file, kind) {
+  const node = el(kind),
+    title = el('div');
+  const parts = clean(file).split('/');
+  node.title = clean(file);
+  node.className = 'node';
+  title.append(el('strong', parts.pop()), el('small', parts.join('/') || '/'));
+  node.append(title);
+  return node;
+}
+
+function connect() {
+  const svg = $('wires');
+  svg.replaceChildren();
+  const rect = $('network').getBoundingClientRect();
+  if (!rect.width) return;
+  const draw = (i) => {
+    const source = sources.get(items[i].source).getBoundingClientRect();
+    const link = $('targets').children[i].getBoundingClientRect();
+    const x1 = source.right - rect.left,
+      y1 = source.top - rect.top + source.height / 2;
+    const x2 = link.left - rect.left,
+      y2 = link.top - rect.top + link.height / 2;
+    const center = (x1 + x2) / 2;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', `M${x1} ${y1} C${center} ${y1},${center} ${y2},${x2} ${y2}`);
+    line.setAttribute('stroke', i === selected ? '#e7a138' : '#adc6b6');
+    line.setAttribute('stroke-width', i === selected ? 3 : 2);
+    svg.append(line);
+  };
+  items.forEach((_, i) => {
+    if (i !== selected) draw(i);
+  });
+  if (items.length) draw(selected);
+}
+
+function choose(i, scroll = false) {
+  selected = i;
+  update();
+  if (scroll) {
+    $('targets').children[i].scrollIntoView({ block: 'nearest' });
+    if (innerWidth < 865) $('detail').scrollIntoView({ block: 'nearest' });
+  }
+}
+function makeGraph() {
+  items.forEach((s, i) => {
+    if (!sources.has(s.source)) {
+      const a = graphNode(s.source, 'div');
+      sources.set(s.source, a);
+      $('anchors').append(a);
+    }
+    const target = graphNode(s.file, 'button');
+    target.append(el('span'));
+    target.lastChild.className = 'rate';
+    target.onclick = () => choose(i);
+    $('targets').append(target);
+    const entry = el('div'),
+      input = el('input'),
+      path = el('button');
+    entry.className = 'entry';
+    input.type = 'checkbox';
+    input.setAttribute('aria-label', clean(s.file));
+    input.onchange = () => {
+      if (input.checked) checked.add(i);
+      else checked.delete(i);
+      update();
+    };
+    path.append(
+      el('span', clean(s.file)),
+      el('span', s.support + '/' + s.touched + '  ·  ' + pct(s.confidence)),
+    );
+    path.onclick = () => choose(i, true);
+    entry.append(input, path);
+    $('list').append(entry);
+  });
+}
+
+function update() {
+  $('pending').textContent = items.length - checked.size;
+  $('reset').disabled = !checked.size;
+  if (!items.length) return;
+  const s = items[selected],
+    done = checked.has(selected);
+  for (const [file, node] of sources) node.classList.toggle('active', file === s.source);
+  items.forEach((entry, i) => {
+    const target = $('targets').children[i];
+    target.classList.toggle('active', i === selected);
+    target.classList.toggle('checked', checked.has(i));
+    target.lastChild.textContent = checked.has(i) ? '✓' : pct(entry.confidence);
+    target.setAttribute('aria-pressed', i === selected);
+    const row = $('list').children[i];
+    row.firstChild.checked = checked.has(i);
+    row.lastChild.classList.toggle('selected', i === selected);
+  });
+  $('path').textContent = clean(s.file);
+  $('state').textContent = done
+    ? tr('Checked', '已检查')
+    : s.unstaged
+      ? tr('Unstaged', '未暂存')
+      : tr('Review', '待检查');
+  $('state').className = done ? '' : 'untouched';
+  $('metric').replaceChildren(pct(s.confidence), el('small', s.support + ' / ' + s.touched));
+  const n = Math.min(s.touched, 40);
+  $('scale').replaceChildren();
+  for (let j = 0; j < n; j++) {
+    const cell = el('i');
+    if (j < Math.round(s.confidence * n)) cell.className = 'on';
+    $('scale').append(cell);
+  }
+  $('reason').replaceChildren(
+    tr('Changed together in ' + s.support + ' of ' + s.touched + ' commits touching ', '在修改 '),
+    el('code', clean(s.source)),
+    tr('.', ' 的 ' + s.touched + ' 次提交中，有 ' + s.support + ' 次也修改了这个文件。'),
+  );
+  $('lift').textContent = tr(
+    s.lift.toFixed(1) + '× its usual frequency of ' + pct(s.occurrences / report.used),
+    '该文件在全部提交中出现 ' +
+      pct(s.occurrences / report.used) +
+      '，共现频率为其 ' +
+      s.lift.toFixed(1) +
+      ' 倍',
+  );
+  $('hashes').replaceChildren(
+    ...s.samples.map((hash) => {
+      const chip = el('span', hash.slice(0, 7));
+      chip.title = hash;
+      return chip;
+    }),
+  );
+  $('check').textContent = done
+    ? tr('Undo check', '取消勾选')
+    : tr('Mark as checked', '标记为已检查');
+  connect();
+}
+
+function draw() {
+  $('name').textContent = clean(report.name);
+  $('mode').textContent = {
+    demo: tr('Demo history', '示例历史'),
+    manual: tr('Simulated change', '模拟改动'),
+    staged: tr('Staged', '暂存区'),
+    branch: tr('Branch', '分支'),
+    working: tr('Working tree', '工作区'),
+  }[report.mode];
+  $('history').textContent = report.used;
+  $('changed').textContent = report.changed.length;
+  const opt = report.settings;
+  $('threshold').textContent = tr(
+    'At least ' +
+      opt.support +
+      ' joint commits · ' +
+      opt.confidence +
+      '% frequency · up to ' +
+      opt.maxFiles +
+      ' files per commit',
+    '至少共同提交 ' +
+      opt.support +
+      ' 次 · 共现率 ≥ ' +
+      opt.confidence +
+      '% · 每次提交最多 ' +
+      opt.maxFiles +
+      ' 个文件',
+  );
+  $('network').hidden = !items.length;
+  $('empty').hidden = !!items.length;
+  $('empty').textContent = report.changed.length
+    ? tr(
+        'No paths met the thresholds. Review manually if history is short.',
+        '没有符合条件的文件。若历史较短，请手动检查。',
+      )
+    : tr(
+        'No tracked changes. Try --file with a tracked path.',
+        '没有已跟踪文件的改动。可用 --file 模拟修改。',
+      );
+  document.querySelector('.evidence').hidden = !items.length;
+  document.querySelector('.queue').hidden = !items.length;
+  if (!items.length) document.querySelector('.layout').style.gridTemplateColumns = '1fr';
+  $('alert').hidden = !report.shallow;
+  $('alert').textContent = tr(
+    'Shallow clone. Some earlier history is missing.',
+    '浅克隆仓库，部分历史提交缺失。',
+  );
+  $('note').textContent = tr(
+    'Showing ' +
+      items.length +
+      ' of ' +
+      report.matches +
+      ' matches. Checks stay in this tab. Git files and staging are untouched.',
+    '展示 ' +
+      items.length +
+      ' / ' +
+      report.matches +
+      ' 个候选。勾选仅在本页生效，Git 文件和暂存区均保持原样。',
+  );
+  const t = report.backtest;
+  if (t) {
+    $('holdout').hidden = false;
+    $('holdout').replaceChildren(
+      el('b', tr('Historical holdout', '历史回测') + ' · ' + t.hits + ' / ' + t.trials),
+      el(
+        'span',
+        tr(
+          'Hidden files found in the top ' + t.k + '. Each trial used only older commits.',
+          '命中前 ' + t.k + ' 名的隐藏文件。每次测试仅使用更早的提交。',
+        ),
+      ),
+    );
+  }
+  update();
+}
+
+$('check').onclick = () => {
+  if (checked.has(selected)) checked.delete(selected);
+  else checked.add(selected);
+  update();
+};
+$('reset').onclick = () => {
+  checked.clear();
+  update();
+};
+$('lang').onclick = () => {
+  zh = !zh;
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  for (const node of document.querySelectorAll('[data-zh]')) {
+    node.dataset.en ??= node.textContent;
+    node.textContent = tr(node.dataset.en, node.dataset.zh);
+  }
+  $('lang').textContent = tr('中文', 'EN');
+  draw();
+};
+$('how').onclick = () => $('guide').showModal();
+// Use a variable-length Markdown code fence so path punctuation stays literal.
+function inline(file) {
+  const fence = String.fromCharCode(96);
+  const delimiter = fence.repeat(
+    1 + Math.max(0, ...(file.match(/`+/g) || []).map((s) => s.length)),
+  );
+  return delimiter + ' ' + clean(file) + ' ' + delimiter;
+}
+$('download').onclick = () => {
+  const lines = [
+    '# git-sidecheck · ' + inline(report.name),
+    '',
+    tr('Mode', '模式') + ' · ' + report.mode,
+    '',
+    ...items.map(
+      (s, i) =>
+        '- [' +
+        (checked.has(i) ? 'x' : ' ') +
+        '] ' +
+        inline(s.file) +
+        ' ← ' +
+        inline(s.source) +
+        ' (' +
+        s.support +
+        '/' +
+        s.touched +
+        ')' +
+        (s.unstaged ? tr(' · unstaged', ' · 未暂存') : ''),
+    ),
+  ];
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/markdown' }));
+  a.download = 'sidecheck.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+makeGraph();
+draw();
+if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();
+new ResizeObserver(connect).observe($('network'));
+
+    </script>
+  </body>
+</html>

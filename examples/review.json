@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "checkout-kit",
+  "mode": "demo",
+  "reference": "",
+  "shallow": false,
+  "scanned": 96,
+  "used": 96,
+  "settings": {
+    "support": 3,
+    "confidence": 60,
+    "maxFiles": 20,
+    "top": 5
+  },
+  "changed": [
+    {
+      "file": "src/api/orders.ts",
+      "touched": 12
+    },
+    {
+      "file": "src/billing/checkout.ts",
+      "touched": 12
+    }
+  ],
+  "matches": 4,
+  "suggestions": [
+    {
+      "file": "tests/checkout.test.ts",
+      "source": "src/billing/checkout.ts",
+      "support": 11,
+      "touched": 12,
+      "occurrences": 14,
+      "confidence": 0.9166666666666666,
+      "lift": 6.285714285714285,
+      "score": 0.6522435897435896,
+      "samples": [
+        "00d24aec6e34",
+        "2bd6dfd22800",
+        "4fa35b476dbd",
+        "05f4c17d07ca",
+        "67b42e826659"
+      ],
+      "unstaged": true
+    },
+    {
+      "file": "api/order.schema.json",
+      "source": "src/api/orders.ts",
+      "support": 10,
+      "touched": 12,
+      "occurrences": 18,
+      "confidence": 0.8333333333333334,
+      "lift": 4.444444444444445,
+      "score": 0.5381944444444445,
+      "samples": [
+        "2b53efe213a9",
+        "61be7c6220d8",
+        "7ccdf7923638",
+        "1555eed93cb3",
+        "7b380d0b1ce0"
+      ],
+      "unstaged": false
+    },
+    {
+      "file": "sdk/orders.ts",
+      "source": "src/api/orders.ts",
+      "support": 9,
+      "touched": 12,
+      "occurrences": 9,
+      "confidence": 0.75,
+      "lift": 8,
+      "score": 0.5369318181818182,
+      "samples": [
+        "2b53efe213a9",
+        "61be7c6220d8",
+        "7ccdf7923638",
+        "1555eed93cb3",
+        "4b6cdedc589b"
+      ],
+      "unstaged": false
+    },
+    {
+      "file": "docs/checkout.md",
+      "source": "src/billing/checkout.ts",
+      "support": 9,
+      "touched": 12,
+      "occurrences": 13,
+      "confidence": 0.75,
+      "lift": 5.538461538461539,
+      "score": 0.5028409090909091,
+      "samples": [
+        "2bd6dfd22800",
+        "1b10f37775e0",
+        "4fa35b476dbd",
+        "67b42e826659",
+        "73ff67c104f4"
+      ],
+      "unstaged": false
+    }
+  ]
+}

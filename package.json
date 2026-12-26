@@ -1,0 +1,42 @@
+{
+  "name": "git-sidecheck",
+  "version": "0.1.0",
+  "description": "Spot files missing from a change using co-change patterns in local Git history.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HuaFlower2004/git-sidecheck.git"
+  },
+  "homepage": "https://huaflower2004.github.io/git-sidecheck/",
+  "bugs": "https://github.com/HuaFlower2004/git-sidecheck/issues",
+  "type": "module",
+  "keywords": [
+    "git",
+    "review",
+    "co-change",
+    "cli",
+    "code-review"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "git-sidecheck": "./cli.js"
+  },
+  "exports": "./src/core.js",
+  "files": [
+    "cli.js",
+    "src",
+    "docs",
+    "examples",
+    "scripts",
+    "test",
+    "CONTRIBUTING.md",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "demo": "node cli.js --demo"
+  }
+}
