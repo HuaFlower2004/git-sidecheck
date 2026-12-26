@@ -1,0 +1,14 @@
+{
+  "support": 3,
+  "confidence": 55,
+  "minLift": 1.25,
+  "lowerBound": 20,
+  "halfLife": 200,
+  "maxFiles": 20,
+  "top": 8,
+  "ignore": [
+    "**/generated/**",
+    "**/*.lock",
+    "**/dist/**"
+  ]
+}

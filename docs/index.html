@@ -12,6 +12,34 @@
       * {
   box-sizing: border-box;
 }
+#uncertainty,
+#sources {
+  font: 13px/1.6 var(--mono);
+  color: #486057;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.filterBar {
+  padding: 14px 21px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.filterBar label,
+.filterBar span {
+  font-size: 13px;
+}
+#query {
+  font-size: 14px;
+  padding: 8px 11px;
+  border: 1px solid #c4cfc6;
+  border-radius: 7px;
+  min-width: 0;
+  flex: 1 1 150px;
+  color: var(--ink);
+}
 :root {
   --paper: #f6f6f0;
   --ink: #153730;
@@ -335,7 +363,7 @@ h2 {
   border-color: #82c2a4;
 }
 #targets .node small {
-  color: #728178;
+  color: #566b60;
 }
 .rate {
   font: bold 14px var(--mono);
@@ -496,7 +524,7 @@ code {
 }
 .entry input:checked + button span:first-child {
   text-decoration: line-through;
-  color: #779487;
+  color: #506e60;
 }
 footer,
 #alert {
@@ -752,6 +780,8 @@ pre {
             <div id="scale"></div>
             <p id="reason"></p>
             <div id="lift"></div>
+            <div id="uncertainty"></div>
+            <div id="sources"></div>
             <div class="sub" data-zh="近期共同提交">Recent joint commits</div>
             <div id="hashes"></div>
             <button id="check"></button>
@@ -760,6 +790,23 @@ pre {
       </div>
       <section id="holdout" hidden></section>
       <div class="queue">
+        <div class="filterBar">
+          <input
+            type="search"
+            id="query"
+            placeholder="Filter by file"
+            aria-label="Filter by file"
+          />
+          <label>
+            <input type="checkbox" id="unstaged" />
+            <span data-zh="仅未暂存">Unstaged only</span>
+          </label>
+          <label>
+            <input type="checkbox" id="openOnly" />
+            <span data-zh="仅待查">Open only</span>
+          </label>
+          <span id="visible" aria-live="polite"></span>
+        </div>
         <div class="bar">
           <h2 data-zh="检查清单">Review queue</h2>
           <button id="reset" data-zh="重置勾选">Reset checks</button>
@@ -796,7 +843,7 @@ git sidecheck --base main --backtest 30</pre
       >
     </dialog>
     <script type="module">
-      const report = {"version":1,"name":"checkout-kit","mode":"demo","reference":"","shallow":false,"scanned":96,"used":96,"settings":{"support":3,"confidence":60,"maxFiles":20,"top":5},"changed":[{"file":"src/api/orders.ts","touched":12},{"file":"src/billing/checkout.ts","touched":12}],"matches":4,"suggestions":[{"file":"tests/checkout.test.ts","source":"src/billing/checkout.ts","support":11,"touched":12,"occurrences":14,"confidence":0.9166666666666666,"lift":6.285714285714285,"score":0.6522435897435896,"samples":["00d24aec6e34","2bd6dfd22800","4fa35b476dbd","05f4c17d07ca","67b42e826659"],"unstaged":true},{"file":"api/order.schema.json","source":"src/api/orders.ts","support":10,"touched":12,"occurrences":18,"confidence":0.8333333333333334,"lift":4.444444444444445,"score":0.5381944444444445,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","7b380d0b1ce0"],"unstaged":false},{"file":"sdk/orders.ts","source":"src/api/orders.ts","support":9,"touched":12,"occurrences":9,"confidence":0.75,"lift":8,"score":0.5369318181818182,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","4b6cdedc589b"],"unstaged":false},{"file":"docs/checkout.md","source":"src/billing/checkout.ts","support":9,"touched":12,"occurrences":13,"confidence":0.75,"lift":5.538461538461539,"score":0.5028409090909091,"samples":["2bd6dfd22800","1b10f37775e0","4fa35b476dbd","67b42e826659","73ff67c104f4"],"unstaged":false}]};
+      const report = {"version":2,"name":"checkout-kit","mode":"demo","reference":"","shallow":false,"scanned":96,"used":96,"settings":{"support":3,"confidence":60,"maxFiles":20,"top":5,"halfLife":0,"lowerBound":0,"minLift":1,"ignorePatterns":0},"skipped":0,"lineage":null,"changed":[{"file":"src/api/orders.ts","touched":12},{"file":"src/billing/checkout.ts","touched":12}],"matches":4,"suggestions":[{"file":"tests/checkout.test.ts","source":"src/billing/checkout.ts","support":11,"touched":12,"occurrences":14,"confidence":0.9166666666666666,"lift":6.285714285714285,"lower":0.6461200888588922,"upper":0.9851349055950824,"frequency":0.9166666666666666,"weightedLift":6.285714285714285,"score":0.6522435897435896,"samples":["00d24aec6e34","2bd6dfd22800","4fa35b476dbd","05f4c17d07ca","67b42e826659"],"unstaged":true,"sources":1,"additional":[]},{"file":"api/order.schema.json","source":"src/api/orders.ts","support":10,"touched":12,"occurrences":18,"confidence":0.8333333333333334,"lift":4.444444444444445,"lower":0.5519691377470349,"upper":0.9530348578161448,"frequency":0.8333333333333334,"weightedLift":4.444444444444445,"score":0.5381944444444445,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","7b380d0b1ce0"],"unstaged":false,"sources":2,"additional":[{"source":"src/billing/checkout.ts","support":8,"touched":12}]},{"file":"sdk/orders.ts","source":"src/api/orders.ts","support":9,"touched":12,"occurrences":9,"confidence":0.75,"lift":8,"lower":0.4676946650664418,"upper":0.9110583316059429,"frequency":0.75,"weightedLift":8,"score":0.5369318181818182,"samples":["2b53efe213a9","61be7c6220d8","7ccdf7923638","1555eed93cb3","4b6cdedc589b"],"unstaged":false,"sources":1,"additional":[]},{"file":"docs/checkout.md","source":"src/billing/checkout.ts","support":9,"touched":12,"occurrences":13,"confidence":0.75,"lift":5.538461538461539,"lower":0.4676946650664418,"upper":0.9110583316059429,"frequency":0.75,"weightedLift":5.538461538461539,"score":0.5028409090909091,"samples":["2bd6dfd22800","1b10f37775e0","4fa35b476dbd","67b42e826659","73ff67c104f4"],"unstaged":false,"sources":1,"additional":[]}],"backtest":{"commits":14,"trials":33,"suggested":31,"hits":29,"k":5,"baselineHits":10,"cold":0,"reciprocalRank":0.8484848484848485,"baselineReciprocalRank":0.17676767676767677,"coverage":0.9393939393939394,"hitRate":0.8787878787878788,"baselineRate":0.30303030303030304}};
 const $ = (id) => document.getElementById(id);
 const checked = new Set();
 const items = report.suggestions;
@@ -894,6 +941,7 @@ function makeGraph() {
 }
 
 function update() {
+  filterQueue();
   $('pending').textContent = items.length - checked.size;
   $('reset').disabled = !checked.size;
   if (!items.length) return;
@@ -945,6 +993,15 @@ function update() {
       return chip;
     }),
   );
+  $('uncertainty').textContent =
+    tr('95% Wilson range ', 'Wilson 95% 区间 ') +
+    pct(s.lower) +
+    '–' +
+    pct(s.upper) +
+    (report.settings.halfLife ? tr(' · Weighted ', ' · 加权 ') + pct(s.frequency) : '');
+  $('sources').textContent = s.additional
+    .map((v) => clean(v.source) + ' (' + v.support + '/' + v.touched + ')')
+    .join(' · ');
   $('check').textContent = done
     ? tr('Undo check', '取消勾选')
     : tr('Mark as checked', '标记为已检查');
@@ -963,6 +1020,7 @@ function draw() {
   $('history').textContent = report.used;
   $('changed').textContent = report.changed.length;
   const opt = report.settings;
+  $('query').placeholder = tr('Filter by file or source', '筛选文件或来源');
   $('threshold').textContent = tr(
     'At least ' +
       opt.support +
@@ -1021,6 +1079,19 @@ function draw() {
           'Hidden files found in the top ' + t.k + '. Each trial used only older commits.',
           '命中前 ' + t.k + ' 名的隐藏文件。每次测试仅使用更早的提交。',
         ),
+      ),
+    );
+    $('holdout').append(
+      el(
+        'span',
+        tr('Popularity baseline ', '高频文件基线 ') +
+          t.baselineHits +
+          '/' +
+          t.trials +
+          tr(' · Cold starts ', ' · 历史未见 ') +
+          t.cold +
+          ' · MRR ' +
+          (t.reciprocalRank?.toFixed(3) ?? '—'),
       ),
     );
   }
@@ -1083,6 +1154,23 @@ $('download').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
+function filterQueue() {
+  const needle = $('query').value.trim().toLowerCase();
+  let visible = 0;
+  items.forEach((item, i) => {
+    const show =
+      (!$('unstaged').checked || item.unstaged) &&
+      (!$('openOnly').checked || !checked.has(i)) &&
+      (!needle ||
+        [item.file, item.source, ...item.additional.map((x) => x.source)].some((f) =>
+          f.toLowerCase().includes(needle),
+        ));
+    $('list').children[i].hidden = !show;
+    visible += Number(show);
+  });
+  $('visible').textContent = visible + ' / ' + items.length;
+}
+for (const key of ['query', 'unstaged', 'openOnly']) $(key).oninput = filterQueue;
 makeGraph();
 draw();
 if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();

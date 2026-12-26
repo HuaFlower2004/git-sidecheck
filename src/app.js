@@ -95,6 +95,7 @@ function makeGraph() {
 }
 
 function update() {
+  filterQueue();
   $('pending').textContent = items.length - checked.size;
   $('reset').disabled = !checked.size;
   if (!items.length) return;
@@ -146,6 +147,15 @@ function update() {
       return chip;
     }),
   );
+  $('uncertainty').textContent =
+    tr('95% Wilson range ', 'Wilson 95% 区间 ') +
+    pct(s.lower) +
+    '–' +
+    pct(s.upper) +
+    (report.settings.halfLife ? tr(' · Weighted ', ' · 加权 ') + pct(s.frequency) : '');
+  $('sources').textContent = s.additional
+    .map((v) => clean(v.source) + ' (' + v.support + '/' + v.touched + ')')
+    .join(' · ');
   $('check').textContent = done
     ? tr('Undo check', '取消勾选')
     : tr('Mark as checked', '标记为已检查');
@@ -164,6 +174,7 @@ function draw() {
   $('history').textContent = report.used;
   $('changed').textContent = report.changed.length;
   const opt = report.settings;
+  $('query').placeholder = tr('Filter by file or source', '筛选文件或来源');
   $('threshold').textContent = tr(
     'At least ' +
       opt.support +
@@ -222,6 +233,19 @@ function draw() {
           'Hidden files found in the top ' + t.k + '. Each trial used only older commits.',
           '命中前 ' + t.k + ' 名的隐藏文件。每次测试仅使用更早的提交。',
         ),
+      ),
+    );
+    $('holdout').append(
+      el(
+        'span',
+        tr('Popularity baseline ', '高频文件基线 ') +
+          t.baselineHits +
+          '/' +
+          t.trials +
+          tr(' · Cold starts ', ' · 历史未见 ') +
+          t.cold +
+          ' · MRR ' +
+          (t.reciprocalRank?.toFixed(3) ?? '—'),
       ),
     );
   }
@@ -284,6 +308,23 @@ $('download').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
+function filterQueue() {
+  const needle = $('query').value.trim().toLowerCase();
+  let visible = 0;
+  items.forEach((item, i) => {
+    const show =
+      (!$('unstaged').checked || item.unstaged) &&
+      (!$('openOnly').checked || !checked.has(i)) &&
+      (!needle ||
+        [item.file, item.source, ...item.additional.map((x) => x.source)].some((f) =>
+          f.toLowerCase().includes(needle),
+        ));
+    $('list').children[i].hidden = !show;
+    visible += Number(show);
+  });
+  $('visible').textContent = visible + ' / ' + items.length;
+}
+for (const key of ['query', 'unstaged', 'openOnly']) $(key).oninput = filterQueue;
 makeGraph();
 draw();
 if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();

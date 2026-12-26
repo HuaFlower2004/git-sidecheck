@@ -6,6 +6,27 @@
 
 ![在模拟仓库中检查测试、接口定义、SDK 和文档](docs/tour.gif)
 
+## 跟踪重命名并用自己的提交校准
+
+```sh
+git sidecheck --staged --follow-renames --half-life 200 --min-lower 20 --backtest 50
+git sidecheck --base main --config sidecheck.json --markdown
+```
+
+可从 [sidecheck.json](examples/sidecheck.json) 起步。只有显式传入 `--config` 才会读取配置。命令行优先。忽略规则按仓库相对路径匹配，区分大小写，支持 `?`、`*` 和占整个路径段的 `**`。
+
+| 参数 | 行为 |
+| --- | --- |
+| `--follow-renames` | 沿[第一父提交](https://git-scm.com/docs/git-log)跟踪 Git 相似度至少 85% 的改名。合并和纯改名只用于衔接身份。同名文件重新创建后与更早历史断开。 |
+| `--half-life 200` | 每隔 200 次有效提交，旧观察的权重减半。默认零表示等权。频率和提升度按权重计算，共同出现次数仍使用实际计数。 |
+| `--min-lift 1.25` | 加权共现频率至少达到背景频率的 1.25 倍。提升度不超过 1 的项始终排除。 |
+| `--min-lower 20` | 原始比例的 [95% Wilson 区间](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)下界至少为 20%。这只是过滤小样本的手段，连续改动可能互相关联。 |
+| `--markdown` | 输出 Markdown 清单，可写入内部 CI 作业摘要。 |
+
+HTML 在主要来源外还显示最多三条关联，并可按路径、待检查和未暂存筛选。滚动回测为每个时点独立重建文件身份。对比推荐与直接选择高频文件两种方法的前 K 名命中数和平均倒数排名（MRR）。冷启动表示该时点以前从未见过的文件。
+
+**开发者入口**　[TypeScript 用例](scripts/api-example.mts) · [版本说明](CHANGELOG.md)。在源码目录运行 `npm test` 验证核心功能。运行 `npm ci --ignore-scripts` 安装锁定的开发工具，再用 `npm run test:types` 和 `npm run test:browser` 检查类型与离线交互。后者需要 Chrome。
+
 示例里，`checkout.ts` 最近修改了 12 次，其中 11 次同时更新了测试。这次测试文件已改动，却还没放进暂存区。接口定义、SDK 与文档也值得顺手确认。
 
 ## 快速试用
@@ -55,7 +76,7 @@ git sidecheck --backtest 30 --top 3
 
 - 读取 Git 路径和提交标识，不调用模型、不暂存文件、不安装钩子。请把输出报告保存在源文件以外的位置。
 - HTML 与 JSON 包含仓库名、路径和提交短哈希，分享前请检查。勾选状态只保存在当前标签页，可导出 Markdown 保存进度。
-- 不包含未跟踪文件。重命名按删除和新增处理。浅克隆、压缩提交和大规模重构会影响结果。推荐使用 UTF-8 路径和完整历史。
+- 不包含未跟踪文件。默认按删除和新增处理重命名，开启 --follow-renames 可衔接历史。浅克隆、压缩提交和大规模重构会影响结果。推荐使用 UTF-8 路径和完整历史。
 
 ## 开发
 

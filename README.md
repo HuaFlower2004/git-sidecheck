@@ -6,6 +6,27 @@
 
 ![Reviewing a test, schema, SDK and documentation in a synthetic Git history](docs/tour.gif)
 
+## Track renames and calibrate on your history
+
+```sh
+git sidecheck --staged --follow-renames --half-life 200 --min-lower 20 --backtest 50
+git sidecheck --base main --config sidecheck.json --markdown
+```
+
+Start from [sidecheck.json](examples/sidecheck.json). Policy is loaded only with `--config`. Flags override the file. Ignore patterns are repo-relative, case-sensitive and support `?`, `*` and whole-component `**`. They do not run shell commands.
+
+| Control | Behavior |
+| --- | --- |
+| `--follow-renames` | Use [first-parent history](https://git-scm.com/docs/git-log) with 85% rename similarity. Traverse merges and pure renames for identity only. Creating a new path cuts its link to earlier occupants. |
+| `--half-life 200` | After 200 eligible commits, an observation has half weight. Zero preserves uniform scoring. Frequency and lift thresholds use the weighted counts. Support stays a raw count. |
+| `--min-lift 1.25` | Require a path to appear together at least 1.25 times as often as expected from its frequency. Values at or below independence never qualify. |
+| `--min-lower 20` | Require the lower end of the raw [95% Wilson interval](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) to reach 20%. This is a small-sample filter. Repeated edits are not independent experiments. |
+| `--markdown` | Write the checklist to stdout, suitable for a private CI step summary. |
+
+The HTML shows the strongest source plus up to three other links per candidate. Filter the checklist by path, unstaged status or open checks. The rolling benchmark rebuilds name mappings separately for each historical split. Compare top-K hits and mean reciprocal rank (MRR) with recommending the most frequently changed paths. Cold starts are hidden files absent from that split's older data. Neither baseline uses later commits.
+
+**For integrators** — [Typed API example](scripts/api-example.mts) · [Release notes](CHANGELOG.md). Core tests use `npm test`. In a source checkout, run `npm ci --ignore-scripts` to install pinned development tools. Run `npm run test:types` and `npm run test:browser` to check the public types and offline UI. Browser tests require Chrome.
+
 In the demo, 11 of the 12 changes to `checkout.ts` also touched its test. The test is edited but unstaged. A missing schema or SDK update is worth a second look, too.
 
 ## Try it
@@ -55,7 +76,7 @@ Run `git sidecheck --backtest 30 --top 3`. In the most recent 30 eligible commit
 
 - Uses Git paths and commit IDs. No model calls, no staging, no hook installation. Existing files are never rewritten by the review itself. Keep report output outside tracked source paths.
 - The HTML and JSON include paths, a repo name, and abbreviated commit IDs. Check them before sharing. Browser checks last only for the current tab. Export Markdown to keep progress.
-- Untracked files are excluded. Renames count as delete/add. Shallow clones, squashed histories and broad refactors can distort results. Use UTF-8 paths and a full clone for useful history.
+- Untracked files are excluded. By default, renames count as delete/add. Enable --follow-renames for lineage tracking. Shallow clones, squashed histories and broad refactors can distort results. Use UTF-8 paths and a full clone for useful history.
 
 ## Development
 

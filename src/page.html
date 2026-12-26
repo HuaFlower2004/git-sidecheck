@@ -91,6 +91,8 @@
             <div id="scale"></div>
             <p id="reason"></p>
             <div id="lift"></div>
+            <div id="uncertainty"></div>
+            <div id="sources"></div>
             <div class="sub" data-zh="近期共同提交">Recent joint commits</div>
             <div id="hashes"></div>
             <button id="check"></button>
@@ -99,6 +101,23 @@
       </div>
       <section id="holdout" hidden></section>
       <div class="queue">
+        <div class="filterBar">
+          <input
+            type="search"
+            id="query"
+            placeholder="Filter by file"
+            aria-label="Filter by file"
+          />
+          <label>
+            <input type="checkbox" id="unstaged" />
+            <span data-zh="仅未暂存">Unstaged only</span>
+          </label>
+          <label>
+            <input type="checkbox" id="openOnly" />
+            <span data-zh="仅待查">Open only</span>
+          </label>
+          <span id="visible" aria-live="polite"></span>
+        </div>
         <div class="bar">
           <h2 data-zh="检查清单">Review queue</h2>
           <button id="reset" data-zh="重置勾选">Reset checks</button>

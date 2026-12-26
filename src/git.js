@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { basename, resolve, relative, sep } from 'node:path';
+import { parseLineage, parseStatus, traceNames } from './lineage.js';
 
 const split = (text) => text.split('\0').filter(Boolean);
 const hash = /^([a-f0-9]{40}|[a-f0-9]{64})$/;
@@ -25,7 +26,14 @@ export function parseHistory(text) {
   return history;
 }
 
-export function collect({ repo = '.', limit = 500, base, staged = false, file = [] } = {}) {
+export function collect({
+  repo = '.',
+  limit = 500,
+  base,
+  staged = false,
+  file = [],
+  follow = false,
+} = {}) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 5000)
     throw Error('History limit must be 1..5000.');
   if ([!!base, staged, !!file.length].filter(Boolean).length > 1)
@@ -104,29 +112,74 @@ export function collect({ repo = '.', limit = 500, base, staged = false, file = 
           })
         : diff(head);
   const unstaged = staged ? diff() : [];
-  const history = parseHistory(
-    git(
-      'log',
-      '--format=%x00%H',
-      '--no-notes',
-      '-z',
-      '--name-only',
-      '--no-renames',
-      '--no-merges',
-      '--date-order',
-      '--root',
-      '-n',
-      String(limit),
-      reference,
-      '--',
-    ),
-  );
+  let timeline, lineage, history;
+  if (follow) {
+    const args = base ? [reference, head] : staged || file.length ? ['--cached', head] : [head];
+    const current = parseStatus(
+      git(
+        'diff',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--name-status',
+        '-z',
+        '--find-renames=85%',
+        ...args,
+        '--',
+      ),
+    );
+    timeline = parseLineage(
+      git(
+        'log',
+        '--first-parent',
+        '--diff-merges=first-parent',
+        '--format=%x00%H%x00%P',
+        '--no-notes',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--find-renames=85%',
+        '-z',
+        '--name-status',
+        '--root',
+        '-n',
+        String(limit),
+        reference,
+        '--',
+      ),
+    );
+    const result = traceNames(timeline, current);
+    history = result.rows;
+    lineage = {
+      renames: result.renames,
+      merges: timeline.filter((commit) => commit.merged).length,
+    };
+  } else
+    history = parseHistory(
+      git(
+        'log',
+        '--format=%x00%H',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--no-notes',
+        '-z',
+        '--name-only',
+        '--no-renames',
+        '--no-merges',
+        '--date-order',
+        '--root',
+        '-n',
+        String(limit),
+        reference,
+        '--',
+      ),
+    );
   return {
     name: basename(cwd),
     mode,
     changed,
     unstaged,
     history,
+    timeline,
+    lineage,
     eligible,
     reference: reference.slice(0, 12),
     shallow: git('rev-parse', '--is-shallow-repository').trim() === 'true',

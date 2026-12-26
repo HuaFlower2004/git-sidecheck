@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { collect } from './src/git.js';
-import { defaults, review, backtest, demo } from './src/core.js';
+import { defaults, review, benchmark, demo, options as validate } from './src/core.js';
+import { markdown } from './src/policy.js';
 import { htmlReport } from './src/report.js';
 
 const usage = `git-sidecheck · find files that usually change together
@@ -20,6 +21,12 @@ const usage = `git-sidecheck · find files that usually change together
   --confidence 60    minimum conditional frequency, in percent
   --top 5            at most 50 recommendations
   --backtest 20      hide one path at a time in recent eligible commits
+  --follow-renames   first-parent history, follow Git rename pairs (85%+)
+  --config FILE      explicit JSON policy (never automatically loaded)
+  --half-life N      halve the weight after N eligible commits (0 = uniform)
+  --min-lower PCT    minimum Wilson lower bound for raw joint frequency
+  --min-lift N       minimum lift over weighted background, N >= 1
+  --markdown         emit a Markdown pull request checklist to stdout
   --html FILE        write a standalone interactive report
   --json             machine-readable output
   --fail             exit 2 when suggestions exist (default: advisory)`;
@@ -49,7 +56,8 @@ function print(r) {
 
 function main() {
   const options = { file: { type: 'string', multiple: true } };
-  for (const k of ['demo', 'staged', 'json', 'fail', 'help']) options[k] = { type: 'boolean' };
+  for (const k of ['demo', 'staged', 'json', 'markdown', 'follow-renames', 'fail', 'help'])
+    options[k] = { type: 'boolean' };
   for (const k of [
     'repo',
     'limit',
@@ -60,6 +68,10 @@ function main() {
     'top',
     'backtest',
     'html',
+    'config',
+    'half-life',
+    'min-lower',
+    'min-lift',
   ])
     options[k] = { type: 'string' };
   const { values: v } = parseArgs({ options });
@@ -67,22 +79,49 @@ function main() {
   if (v.demo && ['repo', 'base', 'file', 'staged', 'limit'].some((k) => v[k] !== undefined))
     throw Error('Demo mode cannot use repository options.');
   if (v.base === '' || v.repo === '') throw Error('A repository or base cannot be empty.');
-  const settings = {
-    support: Number(v.support ?? defaults.support),
-    confidence: Number(v.confidence ?? defaults.confidence),
-    maxFiles: Number(v['max-files'] ?? defaults.maxFiles),
-    top: Number(v.top ?? defaults.top),
+  if (v.markdown && v.json) throw Error('Choose --markdown or --json.');
+  if (v.demo && v['follow-renames']) throw Error('Rename tracing needs a real repository.');
+  let policy = { ...defaults };
+  if (v.config) {
+    const raw = readFileSync(v.config, 'utf8').replace(/^\uFEFF/, '');
+    if (raw.length > 100000) throw Error('Policy exceeds 100 kB.');
+    policy = validate(JSON.parse(raw));
+  }
+  const flags = {
+    support: 'support',
+    confidence: 'confidence',
+    'max-files': 'maxFiles',
+    top: 'top',
+    'min-lift': 'minLift',
+    'min-lower': 'lowerBound',
+    'half-life': 'halfLife',
   };
-  const data = v.demo ? demo() : collect({ ...v, limit: Number(v.limit ?? 500) });
+  for (const [name, key] of Object.entries(flags))
+    if (v[name] !== undefined) policy[key] = Number(v[name]);
+  const settings = validate(policy);
+  const data = v.demo
+    ? demo()
+    : collect({ ...v, limit: Number(v.limit ?? 500), follow: v['follow-renames'] });
   const result = review(data, settings);
-  if (v.backtest !== undefined)
-    result.backtest = backtest(data.history, Number(v.backtest), settings);
+  if (v.backtest !== undefined) result.backtest = benchmark(data, Number(v.backtest), settings);
   if (v.html !== undefined) {
     if (!/\.html?$/i.test(v.html)) throw Error('Report path must end in .html or .htm.');
     writeFileSync(v.html, htmlReport(result));
   }
   if (v.json) console.log(JSON.stringify(result, null, 2));
-  else print(result);
+  else if (v.markdown) process.stdout.write(markdown(result));
+  else {
+    print(result);
+    if (result.lineage) console.log('First parent · ' + result.lineage.renames + ' rename edges');
+    if (result.backtest)
+      console.log(
+        'Popularity baseline · ' +
+          result.backtest.baselineHits +
+          ' hits · ' +
+          result.backtest.cold +
+          ' cold starts',
+      );
+  }
   if (v.fail && result.matches) process.exitCode = 2;
 }
 try {
