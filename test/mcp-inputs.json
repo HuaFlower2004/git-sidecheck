@@ -1,0 +1,19 @@
+[
+  [
+    "review_change",
+    {
+      "repository": "$FIXTURE",
+      "mode": "staged"
+    },
+    "mode",
+    "staged"
+  ],
+  [
+    "backtest_pairs",
+    {
+      "repository": "$FIXTURE"
+    },
+    "k",
+    5
+  ]
+]

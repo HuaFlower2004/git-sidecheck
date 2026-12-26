@@ -1,3 +1,4 @@
+import { decorate } from './decorate.js';
 import { readFileSync } from 'node:fs';
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -9,7 +10,9 @@ export function htmlReport(report) {
     .replaceAll('&', '\\u0026')
     .replaceAll('\u2028', '\\u2028')
     .replaceAll('\u2029', '\\u2029');
-  return read('page.html')
-    .replace('/* css */', () => read('style.css'))
-    .replace('/* js */', () => 'const report = ' + data + ';\n' + read('app.js'));
+  return decorate(
+    read('page.html')
+      .replace('/* css */', () => read('style.css'))
+      .replace('/* js */', () => 'const report = ' + data + ';\n' + read('app.js')),
+  );
 }

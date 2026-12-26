@@ -1,5 +1,15 @@
 # git-sidecheck release notes
 
+## 0.3.0
+
+Install the plugin from this repository in Codex or Claude Code. The package includes a dedicated skill, 2 read-only local MCP tools and a CLI fallback. [Installation guide](PLUGIN.md)
+
+Navigate related paths with the arrow keys, press X to mark an item and track review progress in the checklist. Switch color schemes, search commands with Ctrl+K or ⌘K, and copy the installation steps from the interface.
+
+### 中文更新
+
+新增双客户端独立插件市场、只读 MCP 工具、安装面板、深浅主题和快捷操作。新增关联路径高亮、方向键浏览、X 键勾选和清单进度显示。
+
 ## 0.2.0
 
 Follow file moves, discount stale history and compare time-split retrieval with a file-popularity baseline. Export review evidence as Markdown.

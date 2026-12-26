@@ -1,0 +1,17 @@
+{
+  "name": "odk-git-sidecheck",
+  "owner": {
+    "name": "HuaFlower2004"
+  },
+  "metadata": {
+    "description": "Spot files missing from a change using co-change patterns in local Git history."
+  },
+  "plugins": [
+    {
+      "name": "git-sidecheck",
+      "source": "./plugins/git-sidecheck",
+      "description": "Spot files missing from a change using co-change patterns in local Git history.",
+      "category": "development"
+    }
+  ]
+}

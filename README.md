@@ -4,7 +4,40 @@
 
 **[Live demo](https://huaflower2004.github.io/git-sidecheck/)** · [Download](https://github.com/HuaFlower2004/git-sidecheck/releases/latest) · [简体中文](README.zh-CN.md) · [Example JSON](examples/review.json) · [Report screenshot](docs/report.png)
 
+**[Install for Codex](https://huaflower2004.github.io/git-sidecheck/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/git-sidecheck/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/git-sidecheck/releases/download/v0.3.0/git-sidecheck-plugin-0.3.0.zip) · [Privacy](PRIVACY.md)
+
 ![Reviewing a test, schema, SDK and documentation in a synthetic Git history](docs/tour.gif)
+
+### Use with a coding assistant
+
+This repository is an independent marketplace for one plugin. Use a plugin-enabled client with Git and Node.js 20+ on PATH. Review the source, then run only the two commands for your client. The host may start the bundled read-only MCP process. No extra npm install is needed.
+
+#### Codex CLI
+
+```sh
+codex plugin marketplace add https://github.com/HuaFlower2004/git-sidecheck.git
+codex plugin add git-sidecheck@odk-git-sidecheck
+```
+
+#### Claude Code
+
+```sh
+claude plugin marketplace add https://github.com/HuaFlower2004/git-sidecheck.git
+claude plugin install git-sidecheck@odk-git-sidecheck
+```
+
+Start a new chat and try the matching command.
+
+```text
+Codex   $git-sidecheck:check-omissions Review my staged changes for likely missing paths, with supporting commits.
+Claude  /git-sidecheck:check-omissions Review my staged changes for likely missing paths, with supporting commits.
+```
+
+Review an explicitly chosen, trusted local Git repository or run a time-split backtest. The plugin never stages or edits files. Available tools include `review_change` · `backtest_pairs`.
+
+[Setup, offline install and removal](PLUGIN.md) · [Release notes](CHANGELOG.md)
+
+Press `Ctrl+K` or `⌘K` for quick actions. Navigate related paths with the arrow keys, press X to mark an item and track review progress in the checklist. Light and dark themes are available. The host may send tool arguments and replies to its service. Remove sensitive data first.
 
 ## Track renames and calibrate on your history
 

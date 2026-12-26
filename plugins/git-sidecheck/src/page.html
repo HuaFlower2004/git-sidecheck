@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>git-sidecheck · Review</title>
+    <style>
+      /* css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" class="logo">
+            <path d="M7 9v14m0-4c0-7 15-2 15-10M16 23l4 4 8-10" />
+            <circle cx="7" cy="6" r="3" />
+            <circle cx="7" cy="26" r="3" />
+            <circle cx="22" cy="6" r="3" />
+          </svg>
+          git-sidecheck
+        </div>
+        <div class="spacer"></div>
+        <button id="how" data-zh="使用说明">How it works</button>
+        <button id="lang">中文</button>
+        <button id="download">
+          <svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4" /></svg>
+          <span data-zh="导出清单">Checklist</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <div class="repo">
+            <svg viewBox="0 0 20 20"><path d="M2 5h6l2 2h8v10H2z" /></svg>
+            <b id="name"></b>
+            <span id="mode"></span>
+          </div>
+          <h1 data-zh="提交前检查">Pre-commit review</h1>
+        </div>
+        <div class="metrics">
+          <div>
+            <b id="history"></b>
+            <span data-zh="参与分析的提交">Commits used</span>
+          </div>
+          <div>
+            <b id="changed"></b>
+            <span data-zh="改动文件">Changed</span>
+          </div>
+          <div>
+            <b id="pending"></b>
+            <span data-zh="待检查">To check</span>
+          </div>
+        </div>
+      </div>
+      <div id="alert"></div>
+      <div class="layout">
+        <section class="graph">
+          <div class="bar">
+            <h2 data-zh="关联文件">File relationships</h2>
+            <div id="legend">
+              <i></i>
+              <span data-zh="已修改">Changed</span>
+              <i></i>
+              <span data-zh="建议检查">Suggested</span>
+            </div>
+          </div>
+          <div id="plot">
+            <div id="network">
+              <svg id="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+              <div id="anchors"></div>
+              <div id="targets"></div>
+            </div>
+            <div id="empty" hidden></div>
+          </div>
+          <div class="foot" id="threshold"></div>
+        </section>
+        <section class="evidence">
+          <div class="bar">
+            <h2 data-zh="依据">Evidence</h2>
+            <span id="state"></span>
+          </div>
+          <div id="detail">
+            <div class="pathname" id="path"></div>
+            <div id="metric"></div>
+            <div id="scale"></div>
+            <p id="reason"></p>
+            <div id="lift"></div>
+            <div id="uncertainty"></div>
+            <div id="sources"></div>
+            <div class="sub" data-zh="近期共同提交">Recent joint commits</div>
+            <div id="hashes"></div>
+            <button id="check"></button>
+          </div>
+        </section>
+      </div>
+      <section id="holdout" hidden></section>
+      <div class="queue">
+        <div class="filterBar">
+          <input
+            type="search"
+            id="query"
+            placeholder="Filter by file"
+            aria-label="Filter by file"
+          />
+          <label>
+            <input type="checkbox" id="unstaged" />
+            <span data-zh="仅未暂存">Unstaged only</span>
+          </label>
+          <label>
+            <input type="checkbox" id="openOnly" />
+            <span data-zh="仅待查">Open only</span>
+          </label>
+          <span id="visible" aria-live="polite"></span>
+        </div>
+        <div class="bar">
+          <h2 data-zh="检查清单">Review queue</h2>
+          <span class="summaryText" id="reviewCount"></span>
+          <button id="reset" data-zh="重置勾选">Reset checks</button>
+        </div>
+        <div class="progressLine"><span id="reviewProgress"></span></div>
+        <div id="list"></div>
+      </div>
+      <footer id="note"></footer>
+    </main>
+    <dialog id="guide">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="读懂这份报告">Reading this report</h2>
+      <p
+        data-zh="左侧是本次改动的文件。点击右侧的关联文件，查看它与源文件共同出现的次数、相对频率和近期提交。每个建议只展示最强的关联。"
+      >
+        Changed files appear on the left. Pick a related path to see joint commit counts, relative
+        frequency and recent evidence. Each suggestion uses its strongest link.
+      </p>
+      <p
+        data-zh="例如，源文件改了 10 次，其中 8 次也修改了测试，共现率为 80%。若所有提交中有 20% 修改测试，则提升度为 4 倍。这只是历史相关性。"
+      >
+        If 8 out of 10 changes to a file touched its test, the conditional frequency is 80%. If the
+        test occurs in 20% of all eligible commits, the lift is 4×. This is historical association
+        only.
+      </p>
+      <p
+        data-zh="勾选状态仅保留在当前页面。导出 Markdown 可以保留检查进度。示例使用虚构历史，在自己的仓库中运行下列命令可生成真实报告。"
+      >
+        Checks live in this tab. Export Markdown to preserve progress. The demo uses synthetic
+        history. After local installation, run these commands in a Git repository.
+      </p>
+      <pre>
+git sidecheck --staged --html sidecheck.html
+git sidecheck --base main --backtest 30</pre
+      >
+    </dialog>
+    <script type="module">
+      /* js */
+    </script>
+  </body>
+</html>

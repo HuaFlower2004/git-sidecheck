@@ -1,0 +1,50 @@
+{
+  "title": "git-sidecheck",
+  "short": "Review Git changes for missing companion files",
+  "skill": "check-omissions",
+  "color": "#146652",
+  "en": "Review my staged changes for likely missing paths, with supporting commits.",
+  "zh": "检查本次暂存区是否漏了测试、文档或其他关联文件。",
+  "shot": "report.png",
+  "runtime": [
+    "core.js",
+    "git.js",
+    "lineage.js",
+    "policy.js",
+    "report.js",
+    "page.html",
+    "style.css",
+    "app.js",
+    "plugin-ui.js",
+    "plugin-ui.css",
+    "polish.css",
+    "decorate.js"
+  ],
+  "actions": [
+    [
+      "how",
+      "How ranking works",
+      "排名说明"
+    ],
+    [
+      "check",
+      "Toggle checked state",
+      "标记已检查"
+    ],
+    [
+      "unstaged",
+      "Filter unstaged paths",
+      "筛选未暂存路径"
+    ],
+    [
+      "openOnly",
+      "Filter unchecked paths",
+      "筛选待查文件"
+    ],
+    [
+      "download",
+      "Save checklist",
+      "保存清单"
+    ]
+  ]
+}

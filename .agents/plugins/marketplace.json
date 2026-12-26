@@ -1,0 +1,20 @@
+{
+  "name": "odk-git-sidecheck",
+  "interface": {
+    "displayName": "git-sidecheck · OpenDevKit"
+  },
+  "plugins": [
+    {
+      "name": "git-sidecheck",
+      "source": {
+        "source": "local",
+        "path": "./plugins/git-sidecheck"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

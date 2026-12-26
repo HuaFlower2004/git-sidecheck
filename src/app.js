@@ -96,6 +96,8 @@ function makeGraph() {
 
 function update() {
   filterQueue();
+  $('reviewCount').textContent = checked.size + ' / ' + items.length + tr(' checked', ' 已检查');
+  $('reviewProgress').style.width = (items.length ? (100 * checked.size) / items.length : 0) + '%';
   $('pending').textContent = items.length - checked.size;
   $('reset').disabled = !checked.size;
   if (!items.length) return;
@@ -325,6 +327,24 @@ function filterQueue() {
   $('visible').textContent = visible + ' / ' + items.length;
 }
 for (const key of ['query', 'unstaged', 'openOnly']) $(key).oninput = filterQueue;
+document.addEventListener('keydown', (event) => {
+  if (
+    !items.length ||
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey ||
+    document.querySelector('dialog[open]') ||
+    event.target.closest('input,textarea,select')
+  )
+    return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const next = (selected + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+    choose(next);
+    $('targets').children[next].focus();
+  }
+  if (event.key.toLowerCase() === 'x') $('check').click();
+});
 makeGraph();
 draw();
 if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();

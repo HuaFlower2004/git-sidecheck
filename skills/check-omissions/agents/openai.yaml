@@ -1,0 +1,5 @@
+interface:
+  display_name: "git-sidecheck"
+  short_description: "Review Git changes for missing companion files"
+  brand_color: "#146652"
+  default_prompt: "Use $check-omissions to review my staged changes for likely missing paths, with supporting commits."
