@@ -1,6 +1,6 @@
 {
   "name": "git-sidecheck",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Spot files missing from a change using co-change patterns in local Git history.",
   "author": {
     "name": "HuaFlower2004",
@@ -18,8 +18,8 @@
   ],
   "icon": "./assets/icon.png",
   "documentationUrl": "https://huaflower2004.github.io/git-sidecheck/",
-  "supportUrl": "https://github.com/HuaFlower2004/git-sidecheck/issues",
-  "privacyPolicyUrl": "https://github.com/HuaFlower2004/git-sidecheck/blob/main/PRIVACY.md",
+  "supportUrl": "https://huaflower2004.github.io/git-sidecheck/support/",
+  "privacyPolicyUrl": "https://huaflower2004.github.io/git-sidecheck/privacy/",
   "mcpServers": {
     "git-sidecheck-tools": {
       "command": "node",

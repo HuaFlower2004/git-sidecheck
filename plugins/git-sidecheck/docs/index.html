@@ -2015,7 +2015,7 @@ new ResizeObserver(connect).observe($('network'));
     </script>
   <script type="module">// Only the selected color scheme is remembered. Install commands are text.
 (() => {
-  const product = {"name":"git-sidecheck","version":"0.3.0","initial":"day","title":"git-sidecheck","short":"Review Git changes for missing companion files","skill":"check-omissions","color":"#146652","en":"Review my staged changes for likely missing paths, with supporting commits.","zh":"检查本次暂存区是否漏了测试、文档或其他关联文件。","shot":"report.png","runtime":["core.js","git.js","lineage.js","policy.js","report.js","page.html","style.css","app.js","plugin-ui.js","plugin-ui.css","polish.css","decorate.js"],"actions":[["how","How ranking works","排名说明"],["check","Toggle checked state","标记已检查"],["unstaged","Filter unstaged paths","筛选未暂存路径"],["openOnly","Filter unchecked paths","筛选待查文件"],["download","Save checklist","保存清单"]]};
+  const product = {"name":"git-sidecheck","version":"0.3.1","initial":"day","title":"git-sidecheck","short":"Spot missing companion files","skill":"check-omissions","color":"#146652","en":"Review my staged changes for likely missing paths, with supporting commits.","zh":"检查本次暂存区是否漏了测试、文档或其他关联文件。","shot":"report.png","runtime":["core.js","git.js","lineage.js","policy.js","report.js","page.html","style.css","app.js","plugin-ui.js","plugin-ui.css","polish.css","decorate.js"],"actions":[["how","How ranking works","排名说明"],["check","Toggle checked state","标记已检查"],["unstaged","Filter unstaged paths","筛选未暂存路径"],["openOnly","Filter unchecked paths","筛选待查文件"],["download","Save checklist","保存清单"]],"listing":"Check a staged diff, working tree or branch against co-change history in a local Git repository you select. Review missing companion paths with supporting commits and compare historical retrieval to a frequency baseline. The suggestions are advisory. Use a trusted checkout with enough history, Git and Node.js. The tools do not stage or edit files.","quickstart":"Choose one trusted Git root. Try a staged review and inspect the supporting commits before deciding whether to include another file. A shallow history can reduce coverage."};
   const { name, version, initial, title, skill } = product;
   const by = (id) => document.getElementById(id);
   const cn = () => document.documentElement.lang.startsWith('zh');
@@ -2214,7 +2214,11 @@ new ResizeObserver(connect).observe($('network'));
         say('Offline plugin ZIP', '离线插件包'),
         github + '/releases/download/v' + version + '/' + name + '-plugin-' + version + '.zip',
       ),
-      link(say('Privacy', '隐私说明'), github + '/blob/main/PRIVACY.md'),
+      link(
+        say('Video and cases', '视频与用例'),
+        'https://huaflower2004.github.io/' + name + '/walkthrough/',
+      ),
+      link(say('Privacy', '隐私说明'), 'https://huaflower2004.github.io/' + name + '/privacy/'),
     );
     guide.replaceChildren(
       heading(guide, say('Install plugin', '安装插件')),

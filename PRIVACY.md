@@ -1,9 +1,25 @@
-# git-sidecheck data handling
+# git-sidecheck privacy information
 
-The plugin runs a local Node.js process using standard input and output. The server has no HTTP listener, startup hook, scheduled job, analytics or remote model client. The installed client can start the server when the plugin is enabled. Starting it does not process any user files.
+HuaFlower2004 maintains this MIT-licensed developer tool. This notice covers the local plugin, its optional standalone CLI and the browser demo. Last updated 26 December 2026.
 
-The review tools run read-only Git queries in the explicitly selected local repository. Only use trusted repositories. Review results include path names and abbreviated Git commit IDs. The backtest tool returns aggregate statistics. No tool stages files, installs hooks, or publishes a review.
+## What runs on your device
 
-Your assistant may send tool arguments and results to its own service. Keep sensitive content on your device by using the standalone CLI with local files when necessary. The static demo runs in your browser. GitHub may log requests for hosted pages and downloads. The plugin sets no global preferences.
+Enabling the plugin lets the host start a local Node.js server over standard input and output. It has no HTTP listener, analytics, automatic startup hook or remote model client. The MCP server does not open personal data files at startup.
 
-Uninstall through the host to remove the plugin. Removing the plugin leaves files you exported, optional local profiles and CLI checkpoints in place. For questions, open an issue with synthetic data at [the project repository](https://github.com/HuaFlower2004/git-sidecheck/issues).
+The tool reads Git metadata in the local repository you designate. File names and history can identify people or internal products. Review results can contain paths and abbreviated commit IDs. The backtest reports aggregate statistics. Tools do not stage files or install Git hooks.
+
+## Who can receive the data
+
+The MCP server does not send inputs or results to the maintainer. Your assistant can send tool arguments, results and chat history to its service according to your client and workspace settings. Use the standalone CLI with local files for sensitive material and omit credentials from inputs.
+
+The MCP tools use local Git queries and do not fetch remotes. Choose trusted repositories and a trusted Git configuration. Use the standalone CLI when repository paths must stay on your computer.
+
+The hosted pages and downloads use GitHub. GitHub may process network identifiers and request logs under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The static demo processes example data in the browser. Opening a support issue shares what you post publicly.
+
+## Retention and control
+
+The MCP tools keep no persistent query log. Request data is processed in memory and is released when the process ends. Host conversation history, local client logs and third-party services follow their own retention settings. The browser may store your theme until you clear site data.
+
+The analysis does not create a history database. Remove any HTML report you explicitly exported from its chosen location. Your source repository stays under your control.
+
+Disable or uninstall the plugin through the host to remove its tools. Uninstalling does not delete files you saved separately. For privacy questions, use [project support](https://github.com/HuaFlower2004/git-sidecheck/issues) without sharing private details. Share a synthetic repository with invented paths and history. Remove organization names, local account paths, commit IDs and company code.

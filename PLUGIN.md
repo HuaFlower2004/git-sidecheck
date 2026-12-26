@@ -43,7 +43,7 @@ To refresh an existing source, use `codex plugin marketplace upgrade odk-git-sid
 
 ## Install from a downloaded marketplace
 
-Download [git-sidecheck-plugin-0.3.0.zip](https://github.com/HuaFlower2004/git-sidecheck/releases/download/v0.3.0/git-sidecheck-plugin-0.3.0.zip). Verify the release SHA-256 manifest and unzip it. Keep the two hidden marketplace directories and the complete plugins directory intact. From the folder containing the extracted directory, use either command pair below.
+Download [git-sidecheck-plugin-0.3.1.zip](https://github.com/HuaFlower2004/git-sidecheck/releases/download/v0.3.1/git-sidecheck-plugin-0.3.1.zip). Verify the release SHA-256 manifest and unzip it. Keep the two hidden marketplace directories and the complete plugins directory intact. From the folder containing the extracted directory, use either command pair below.
 
 ```sh
 codex plugin marketplace add ./git-sidecheck-plugin

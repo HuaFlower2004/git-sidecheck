@@ -1,6 +1,6 @@
 {
   "title": "git-sidecheck",
-  "short": "Review Git changes for missing companion files",
+  "short": "Spot missing companion files",
   "skill": "check-omissions",
   "color": "#146652",
   "en": "Review my staged changes for likely missing paths, with supporting commits.",
@@ -46,5 +46,7 @@
       "Save checklist",
       "保存清单"
     ]
-  ]
+  ],
+  "listing": "Check a staged diff, working tree or branch against co-change history in a local Git repository you select. Review missing companion paths with supporting commits and compare historical retrieval to a frequency baseline. The suggestions are advisory. Use a trusted checkout with enough history, Git and Node.js. The tools do not stage or edit files.",
+  "quickstart": "Choose one trusted Git root. Try a staged review and inspect the supporting commits before deciding whether to include another file. A shallow history can reduce coverage."
 }

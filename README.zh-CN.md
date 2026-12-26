@@ -4,7 +4,7 @@
 
 **[中文演示](https://huaflower2004.github.io/git-sidecheck/?lang=zh)** · [下载](https://github.com/HuaFlower2004/git-sidecheck/releases/latest) · [English](README.md) · [示例 JSON](examples/review.json) · [报告截图](docs/report.png)
 
-**[安装 Codex](https://huaflower2004.github.io/git-sidecheck/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/git-sidecheck/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/git-sidecheck/releases/download/v0.3.0/git-sidecheck-plugin-0.3.0.zip) · [隐私](PRIVACY.md)
+**[安装 Codex](https://huaflower2004.github.io/git-sidecheck/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/git-sidecheck/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/git-sidecheck/releases/download/v0.3.1/git-sidecheck-plugin-0.3.1.zip) · [隐私](PRIVACY.md) · [视频与可复现实例](https://huaflower2004.github.io/git-sidecheck/walkthrough/)
 
 ![在模拟仓库中检查测试、接口定义、SDK 和文档](docs/tour.gif)
 

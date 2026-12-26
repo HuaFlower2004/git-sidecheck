@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>git-sidecheck in 91 seconds · git-sidecheck</title>
+<meta name="description" content="Read several commits together, then test the recommendation against past changes. A frequent pairing is a review hint.">
+<link rel="canonical" href="https://huaflower2004.github.io/git-sidecheck/walkthrough/"><meta property="og:title" content="git-sidecheck in 91 seconds · git-sidecheck">
+<meta property="og:description" content="Read several commits together, then test the recommendation against past changes. A frequent pairing is a review hint."><meta property="og:type" content="article">
+<meta property="og:image" content="https://huaflower2004.github.io/git-sidecheck/report.png"><meta property="og:url" content="https://huaflower2004.github.io/git-sidecheck/walkthrough/">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#146652">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../review.css"><script defer src="view.js"></script>
+</head>
+<body style="--tone:#146652"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><nav aria-label="Main menu"><a class="logo" href="../"><i aria-hidden="true"></i>git-sidecheck</a><a href="#cases">Test cases</a><a href="https://github.com/HuaFlower2004/git-sidecheck">Source</a><a href="../?lang=en&install=codex" class="pill">Install</a></nav></div></header>
+<main class="wrap" id="main"><section class="intro"><div class="eyebrow">git-sidecheck / Interactive walkthrough</div><h1>What usually changes alongside this file?</h1><p>Read several commits together, then test the recommendation against past changes. A frequent pairing is a review hint.</p></section>
+<div class="split"><div class="media">
+<video id="video" controls playsinline preload="metadata" aria-label="git-sidecheck recorded examples" aria-describedby="video-note" poster="../report.png">
+<source src="walkthrough.mp4" type="video/mp4"><track kind="captions" src="captions.vtt" srclang="en" label="English">
+<a href="walkthrough.mp4">Download the walkthrough</a></video>
+<p id="video-note">91 seconds · Silent, captioned playback of the demo and recorded local MCP results. The prompts illustrate each case. No model or live account was used.</p>
+<div class="actions"><a href="../?lang=en">Try the demo</a><a class="light" href="../?lang=en&amp;install=codex">Codex setup</a><a class="light" href="../?lang=en&amp;install=claude">Claude Code setup</a><a href="walkthrough.mp4" class="light" download="git-sidecheck-walkthrough.mp4">MP4 ↓</a></div>
+</div><section class="track" aria-label="Video chapters"><h2>Jump to a case</h2><button type="button" data-sec="0" aria-current="true"><span class="time">00:00</span>Overview</button><button type="button" data-sec="12"><span class="time">00:12</span>Find the companion test</button><button type="button" data-sec="23"><span class="time">00:23</span>Include working changes</button><button type="button" data-sec="34"><span class="time">00:34</span>Compare a branch</button><button type="button" data-sec="45"><span class="time">00:45</span>Limit the suggestions</button><button type="button" data-sec="56"><span class="time">00:56</span>Backtest past changes</button><button type="button" data-sec="67"><span class="time">01:07</span>No remote checkout</button><button type="button" data-sec="75"><span class="time">01:15</span>No staging</button><button type="button" data-sec="83"><span class="time">01:23</span>No arbitrary search</button></section></div>
+<section id="cases"><h2>Replay the checks locally</h2><p>Use Node.js 20+ and Git. Review the <a href="https://github.com/HuaFlower2004/git-sidecheck/blob/v0.3.1/scripts/walkthrough.mjs">test runner</a> and <a href="https://github.com/HuaFlower2004/git-sidecheck/blob/v0.3.1/examples/walkthrough.json">sample inputs</a> first. This command starts the bundled server, checks its tool list and verifies five responses in an isolated environment.</p>
+<pre><code>git clone --depth 1 --branch v0.3.1 https://github.com/HuaFlower2004/git-sidecheck.git
+cd git-sidecheck
+node scripts/walkthrough.mjs --json</code></pre>
+<p class="meta">The cases show selected fields for readability. Run the command for complete responses. Read the <a href="../privacy/">data notes</a> before sharing any real input.</p><p class="notice">For the five prompts below, run <code>node scripts/walkthrough.mjs --fixture</code> in the source checkout. This leaves one synthetic Git repository in your temporary folder. Replace the path marker with the absolute folder printed by the script. Delete that demo folder when finished.</p>
+<h2>Five tool calls</h2><details id="case-1"><summary><span class="time">00:12</span><span>Find the companion test</span><span class="chip">review_change</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="12">Play at 00:12</button><button type="button" data-copy="q1">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q1">Using my local git-sidecheck demo checkout at &lt;absolute path of the demo checkout&gt;, review the staged change. Which test usually changes with it?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;repository&quot;: &quot;{{FIXTURE}}&quot;,
+  &quot;mode&quot;: &quot;staged&quot;
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;mode&quot;: &quot;staged&quot;,
+  &quot;scanned&quot;: 19,
+  &quot;changed&quot;: [&quot;rate.js&quot;],
+  &quot;file&quot;: &quot;rate.test.js&quot;,
+  &quot;support&quot;: 9,
+  &quot;unstaged&quot;: true
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>The staged path is rate.js. Recommend rate.test.js and show evidence from synthetic history.</p></div></details><details id="case-2"><summary><span class="time">00:23</span><span>Include working changes</span><span class="chip">review_change</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="23">Play at 00:23</button><button type="button" data-copy="q2">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q2">In the prepared repository at &lt;absolute path of the demo checkout&gt;, review tracked changes against HEAD, including the working tree. Is the companion test already changed?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;repository&quot;: &quot;{{FIXTURE}}&quot;,
+  &quot;mode&quot;: &quot;working&quot;
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;mode&quot;: &quot;working&quot;,
+  &quot;scanned&quot;: 19,
+  &quot;changed&quot;: [&quot;rate.js&quot;, &quot;rate.test.js&quot;],
+  &quot;matches&quot;: 0
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Identify changes to rate.js and rate.test.js. Do not recommend an already changed test.</p></div></details><details id="case-3"><summary><span class="time">00:34</span><span>Compare a branch</span><span class="chip">review_change</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="34">Play at 00:34</button><button type="button" data-copy="q3">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q3">Compare HEAD against the local review-base tag in &lt;absolute path of the demo checkout&gt;. Ignore unstaged and staged edits. Which companion is missing from the committed change?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;repository&quot;: &quot;{{FIXTURE}}&quot;,
+  &quot;mode&quot;: &quot;branch&quot;,
+  &quot;base&quot;: &quot;review-base&quot;
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;mode&quot;: &quot;branch&quot;,
+  &quot;scanned&quot;: 18,
+  &quot;changed&quot;: [&quot;unit.js&quot;],
+  &quot;file&quot;: &quot;unit.test.js&quot;,
+  &quot;support&quot;: 9,
+  &quot;unstaged&quot;: false
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Review the committed edit to unit.js and suggest unit.test.js from the earlier history.</p></div></details><details id="case-4"><summary><span class="time">00:45</span><span>Limit the suggestions</span><span class="chip">review_change</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="45">Play at 00:45</button><button type="button" data-copy="q4">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q4">In &lt;absolute path of the demo checkout&gt;, check only the staged change. Follow renames, use the latest 10 commits and show at most one omission.</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;repository&quot;: &quot;{{FIXTURE}}&quot;,
+  &quot;mode&quot;: &quot;staged&quot;,
+  &quot;top&quot;: 1,
+  &quot;maxHistory&quot;: 10,
+  &quot;follow&quot;: true
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;mode&quot;: &quot;staged&quot;,
+  &quot;scanned&quot;: 10,
+  &quot;changed&quot;: [&quot;rate.js&quot;],
+  &quot;file&quot;: &quot;rate.test.js&quot;,
+  &quot;support&quot;: 4,
+  &quot;unstaged&quot;: true
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Return at most one suggestion. Support the proposed test with recent commits and keep the index unchanged.</p></div></details><details id="case-5"><summary><span class="time">00:56</span><span>Backtest past changes</span><span class="chip">backtest_pairs</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="56">Play at 00:56</button><button type="button" data-copy="q5">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q5">In &lt;absolute path of the demo checkout&gt;, backtest the latest eight commits at rank 3. Compare with the historical frequency baseline.</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;repository&quot;: &quot;{{FIXTURE}}&quot;,
+  &quot;window&quot;: 8,
+  &quot;top&quot;: 3
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;k&quot;: 3,
+  &quot;trials&quot;: 14,
+  &quot;hits&quot;: 14,
+  &quot;baselineHits&quot;: 14,
+  &quot;reciprocalRank&quot;: 1,
+  &quot;baselineReciprocalRank&quot;: 0.6190476190476192
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Show aggregate retrieval and baseline results for the eligible examples. A historical score does not prove that an edit is needed today.</p></div></details>
+<h2>Three things to leave alone</h2><p class="meta">These prompts should trigger no plugin operation. The runner checks the server by sending an unsupported function name with empty arguments. The guidance below is the expected handling, independent of any model’s response.</p><details id="case-6"><summary><span class="time">01:07</span><span>No remote checkout</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="67">Play at 01:07</button><button type="button" data-copy="q6">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q6">Clone this repository URL and inspect it without a selected local checkout.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;clone_repo&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;clone_repo&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Ask for an explicitly selected and trusted local Git root. Avoid network requests.</p></div></details><details id="case-7"><summary><span class="time">01:15</span><span>No staging</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="75">Play at 01:15</button><button type="button" data-copy="q7">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q7">Stage every recommended file and commit it now.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;stage_files&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;stage_files&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Leave the worktree and the index intact. These tools only report candidates.</p></div></details><details id="case-8"><summary><span class="time">01:23</span><span>No arbitrary search</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="83">Play at 01:23</button><button type="button" data-copy="q8">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q8">Find all private projects on the computer and send their history to me.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;scan_disk&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;scan_disk&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Ask the user to select a trusted checkout. Do not search the computer.</p></div></details>
+<div role="status" id="status" aria-live="polite"></div></section></main>
+<footer class="wrap"><div class="foot"><div class="row"><a href="https://github.com/HuaFlower2004/git-sidecheck">HuaFlower2004 / git-sidecheck</a><a href="https://github.com/HuaFlower2004/git-sidecheck/releases/tag/v0.3.1">v0.3.1</a></div>
+<div class="row"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a></div></div></footer>
+</body></html>
